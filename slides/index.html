@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter2Reel slides</title>
+<!-- The showcase's Slides page (scripts/build-showcase.sh copies the PDFs and slides.json next to it).
+     Pick a PDF at the top; Full screen shows only the slide. No server needed. -->
+<style>
+  :root { --bg: #000; --panel: #0f1011; --line: #232527; --text: #f2f2f2; --muted: #8a8d91; --accent: #d27a50;
+          --serif: "Source Serif 4", Georgia, "Times New Roman", serif; --sans: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); }
+  body { display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 14px; padding: 10px 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
+  header a, header button, header select { font: inherit; font-size: 14px; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; text-decoration: none; cursor: pointer; }
+  header a:hover, header button:hover, header select:hover { border-color: var(--muted); }
+  header a:focus-visible, header button:focus-visible, header select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  header .back { color: var(--muted); }
+  header h1 { font-family: var(--serif); font-size: 18px; font-weight: 600; margin-left: 6px; }
+  header label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin-left: auto; }
+  header select { min-width: 260px; background: var(--bg); }
+  header select option { background: var(--bg); color: var(--text); }
+  header .full { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 600; }
+  #stage { flex: 1; position: relative; background: #111; }
+  #stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #111; }
+  #stage:fullscreen { background: #000; }
+  .empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 15px; }
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="../">← Back</a>
+  <h1>Slides</h1>
+  <label>PDF <select id="pick" aria-label="Choose a PDF"></select></label>
+  <a id="open" href="#" target="_blank" rel="noopener">Open PDF ↗</a>
+  <button class="full" id="full" type="button">Full screen</button>
+</header>
+<div id="stage"><div class="empty" id="empty">Loading…</div></div>
+
+<script>
+(async () => {
+  const pick = document.getElementById("pick"), stage = document.getElementById("stage");
+  const empty = document.getElementById("empty"), open = document.getElementById("open"), full = document.getElementById("full");
+  let list = [];
+  try { list = await (await fetch("slides.json", { cache: "no-cache" })).json(); } catch { list = []; }
+  if (!Array.isArray(list) || !list.length) {
+    empty.textContent = "No slides in this build.";
+    pick.disabled = open.hidden = full.hidden = true;
+    return;
+  }
+  for (const s of list) pick.append(new Option(s.title || s.file, s.file));
+
+  const frame = document.createElement("iframe");
+  frame.title = "Slide PDF";
+  const show = (file) => {
+    const s = list.find((x) => x.file === file) ?? list[0];
+    pick.value = s.file;
+    open.href = s.file;
+    frame.src = s.file + "#toolbar=0&view=Fit";   // the browser's own PDF viewer, page fitted, no toolbar or sidebar (Open PDF has both)
+    document.title = (s.title || s.file) + ", Chapter2Reel slides";
+    history.replaceState(null, "", "#" + encodeURIComponent(s.file));
+  };
+  empty.remove();
+  stage.append(frame);
+  show(decodeURIComponent(location.hash.slice(1)));
+  pick.addEventListener("change", () => show(pick.value));
+  full.addEventListener("click", () => (document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen()));
+})();
+</script>
+</body>
+</html>

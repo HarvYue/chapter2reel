@@ -1,0 +1,23 @@
+1
+00:00:01,000 --> 00:00:01,625
+Benton York: Look out!
+
+2
+00:00:09,000 --> 00:00:12,750
+Benton York: Just me, Mr. Abbott. But I can get it done for you.
+
+3
+00:00:19,000 --> 00:00:21,188
+Mike Larson: You almost sound like you mean it.
+
+4
+00:00:21,488 --> 00:00:23,050
+Benton York: I do. Why wouldn't I?
+
+5
+00:00:29,000 --> 00:00:30,250
+Mike Larson: Well, yeah. Kind of.
+
+6
+00:00:47,000 --> 00:00:47,313
+Benton York: Shit!
